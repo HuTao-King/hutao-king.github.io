@@ -8,8 +8,10 @@ export const sales = stores.flatMap((name,i) =>
   })
 )
 export function analyze(question){
-  const days = Number(question.match(/(\d+)\s*天/)?.[1] || 30)
-  if(![7,14,30].includes(days)) throw Error('可选最近 7、14 或 30 天。')
+  const period=question.normalize('NFKC').match(/([+−-]?\s*\d+(?:\.\d+)?)\s*天/)
+  const days=period ? Number(period[1].trim()) : 30
+  if(!Number.isInteger(days)||days<1||days>30)
+    throw Error('请输入 1 到 30 的整数天数。共 60 天模拟数据，环比需要两个等长周期。')
   const metric = /订单|单量/.test(question)?'orders':'revenue'
   const up = /增长|上升|增加/.test(question)
   const limit = Number(question.match(/(\d+)\s*家/)?.[1]||5)

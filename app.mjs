@@ -1,4 +1,4 @@
-import {analyze,search,sentiment,exportPreview,review} from './engine.mjs?v=20261215b'
+import {analyze,search,sentiment,exportPreview,review} from './engine.mjs?v=20261215c'
 const $=id=>document.getElementById(id)
 const result=$('result')
 const question=$('question')
@@ -39,7 +39,7 @@ function renderSales(q){
   const label=metric==='orders'?'订单量':'营业额'
   const fmt=v=>(metric==='orders'?'':'¥')+v.toLocaleString('zh-CN')
   add(result,'h3','近'+days+'天'+label+'环比')
-  add(result,'p','对比前'+days+'天，右侧显示本期数值和变化率。','note')
+  add(result,'p','与此前 '+days+' 天对比，按变化率排序。','note')
   if(!rows.length){add(result,'p','没有符合条件的门店。');return}
   const max=Math.max(...rows.map(r=>Math.abs(r.delta)),1)
   for(const row of rows){
