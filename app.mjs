@@ -1,4 +1,4 @@
-import {analyze,search,sentiment} from './engine.mjs'
+import {analyze,search,sentiment,exportPreview,review} from './engine.mjs'
 const $=id=>document.getElementById(id)
 const result=$('result')
 const question=$('question')
@@ -51,6 +51,13 @@ function renderSales(q){
     add(line,'span',fmt(row.now[metric]))
     add(line,'span',(row.delta>0?'+':'')+row.delta.toFixed(1)+'%')
   }
+  if(metric==='revenue'&&rows.length){
+    const {name,prev,now}=rows[0]
+    const volume=(now.orders-prev.orders)*prev.revenue/prev.orders
+    const price=now.revenue-prev.revenue-volume
+    const money=n=>(n>=0?'+':'−')+'¥'+Math.abs(Math.round(n)).toLocaleString('zh-CN')
+    add(result,'p',name+'营业额变化 '+money(now.revenue-prev.revenue)+'，其中订单量影响 '+money(volume)+'，客单价影响 '+money(price)+'。','note')
+  }
   const detail=add(result,'details','')
   add(detail,'summary','核对上期数据和计算方法')
   for(const r of rows)add(detail,'p',r.name+'上期 '+fmt(r.prev[metric])+'，本期 '+fmt(r.now[metric]))
@@ -96,15 +103,103 @@ function select(i){
 tabs.forEach((b,i)=>b.onclick=()=>select(i))
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
 select(0)
-for(const [name,summary,repo,path,action] of [
-  ['Codex Agent 工作台','让 Codex 提出修改，用独立测试和 Git 差异决定能否提交。','codex-agent-workbench','verification.md','查看实测'],
-  ['Codex PR Check','同一条审核规则，两份代码改动。检查工具能否找到错误放行的那一行。','codex-pr-check','examples/result.md','对照报告'],
-  ['Review Desk','两名审核员同时处理一条记录，第二次提交会收到冲突提示。','crm-review-demo','docs/conflict.png','冲突截图']
-]){
-  const row=add($('projects'),'div','','project')
-  add(row,'strong',name)
-  add(row,'span',summary)
+
+const cases=[
+  ['导出的账号，能放心交付吗？','Codex SDK / Git / MCP','需求只有一句话：导出启用的账号，首行写上列名。少一道筛选，停用和待启用的账号也会混进文件。','让 Codex 修改两个源码模块，用独立样例检查空列表、混合状态和表头。确认差异之后，才允许在临时仓库提交。','真实 Codex 调用首次通过两项验收。另有自动测试覆盖失败拦截和重复确认。','codex-agent-workbench','verification.md','实测记录',csvDemo],
+  ['同一条测试，能抓住哪种改动？','Codex SDK / JavaScript','一次重命名和一次漏掉版本校验的改动，看起来都很小。哪一个会让后提交的审核覆盖前一次结果？','给两份改动运行同一个回归测试，再让 Codex 根据失败断言定位源文件。','故障版返回 200，预期是 409。Codex 指向 review.mjs 第 2 行。原测试在状态码断言处停止，未继续检查数据。','codex-pr-check','examples/result.md','对照报告',prDemo],
+  ['两人同时审核，谁的决定生效？','Next.js / TypeScript / FastAPI / PostgreSQL','两位审核员打开同一条待处理记录。一个通过，一个驳回。第二次保存不能悄悄改掉第一次的决定。','把版本号和待审核状态写进同一条 UPDATE 条件。更新失败时返回 409，界面重新获取已保存的记录。','仓库附双窗口演示、冲突截图和并发检查脚本。右侧可交换提交顺序，观察版本号。','crm-review-demo','docs/conflict.png','冲突截图',deskDemo]
+]
+const story=$('story'),play=$('play'),choices=[...$('cases').children]
+function showCase(i){
+  const [title,stack,problem,method,evidence,repo,path,action,demo]=cases[i]
+  choices.forEach((button,j)=>button.setAttribute('aria-pressed',i===j))
+  story.replaceChildren()
+  add(story,'small',stack)
+  add(story,'h3',title)
+  add(story,'p',problem)
+  add(story,'strong','实现方式')
+  add(story,'p',method)
+  add(story,'strong','验证记录')
+  add(story,'p',evidence)
   const url='https://github.com/HuTao-King/'+repo
-  add(row,'a','GitHub').href=url
-  add(row,'a',action).href=url+'/blob/main/'+path
+  add(story,'a','源码 ↗').href=url
+  add(story,'a',action+' ↗').href=url+'/blob/main/'+path
+  play.replaceChildren()
+  add(play,'small','浏览器模拟 / 不调用外部服务')
+  demo()
 }
+function control(text,action){
+  const b=add(play,'button',text)
+  b.onclick=action
+  return b
+}
+function output(){
+  const box=add(play,'div','','output')
+  box.setAttribute('aria-live','polite')
+  return box
+}
+function csvDemo(){
+  add(play,'h3','修复 CSV 导出')
+  add(play,'p','调整两个选项，让导出文件只保留启用账号并带上表头。')
+  const checks=['添加表头','只导出启用账号'].map(text=>{
+    const label=add(play,'label','')
+    const input=add(label,'input','')
+    input.type='checkbox'
+    input.onchange=update
+    add(label,'span',text)
+    return input
+  })
+  const box=output()
+  const commit=control('确认模拟提交',()=>{
+    add(box,'p','已确认这份 CSV。修改选项后需重新确认。','pass')
+    commit.disabled=true
+  })
+  function update(){
+    const flags=checks.map(c=>c.checked)
+    const data=exportPreview(...flags)
+    box.replaceChildren()
+    add(box,'pre',data.csv)
+    add(box,'strong',flags.filter(Boolean).length+' / 2 项通过'+(data.ok?'，可以提交':'，暂不能提交'),data.ok?'pass':'warn')
+    commit.disabled=!data.ok
+  }
+  update()
+}
+function prDemo(){
+  add(play,'h3','运行回归测试')
+  add(play,'p','已审核的记录再次收到旧版本请求，预期返回 409。')
+  const buttons=['仅重命名','移除校验'].map((text,i)=>control(text,()=>runCheck(i)))
+  const box=output()
+  function runCheck(i){
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+    const {code}=review({version:2,status:'通过'},1,'驳回',!i)
+    box.replaceChildren()
+    add(box,'pre',i?'- if (stale) return 409\n  return save(review)':'- return save(item)\n+ return save(review)')
+    add(box,'strong','预期 409 / 实际 '+code+(code===409?'　通过':'　失败'),code===409?'pass':'warn')
+    add(box,'p',i?'缺少旧版本检查，第二笔请求可以覆盖第一笔。建议恢复校验，并增加一条断言核对最终结果。':'只改参数名，旧版本仍被拒绝。当前测试只覆盖重复提交。')
+  }
+  runCheck(1)
+}
+function deskDemo(){
+  add(play,'h3','模拟两位审核员')
+  add(play,'p','两人都打开了版本 1。任选一人先提交，再试另一人。')
+  let current
+  const people=['A 通过','B 驳回'].map((name,i)=>control(name,()=>{
+    const response=review(current,1,name)
+    current=response.current
+    people[i].disabled=true
+    add(box,'p',name+' → '+response.code+(response.code===409?' 冲突，保留原结果':' 已保存'),response.code===409?'warn':'pass')
+    status.textContent='版本 '+current.version+' / '+current.status
+  }))
+  control('重置',reset)
+  const status=add(play,'h3','')
+  const box=output()
+  function reset(){
+    current={version:1,status:'待审核'}
+    status.textContent='版本 1 / 待审核'
+    box.replaceChildren()
+    people.forEach(b=>b.disabled=false)
+  }
+  reset()
+}
+choices.forEach((button,i)=>button.onclick=()=>showCase(i))
+showCase(0)

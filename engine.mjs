@@ -46,3 +46,14 @@ export function sentiment(text){
   const good=hits.filter(w=>terms.indexOf(w)>=9)
   return {hits,label:!hits.length?'缺少明确情绪词':!good.length?'偏负面':hits.length===good.length?'偏正面':'褒贬并存'}
 }
+
+export function exportPreview(header,activeOnly){
+  const accounts=[['Lin','active'],['Yan','disabled'],['Zhou','pending'],['He','active']]
+  const csv=accounts.filter(r=>!activeOnly||r[1]==='active').map(r=>r.join(','))
+  if(header)csv.unshift('name,status')
+  return {csv:csv.join('\n'),ok:csv.join('\n')==='name,status\nLin,active\nHe,active'}
+}
+export function review(current,expected,decision,guard=true){
+  if(guard&&(current.version!==expected||current.status!=='待审核'))return {code:409,current}
+  return {code:200,current:{version:current.version+1,status:decision}}
+}

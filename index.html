@@ -1,9 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HuTao-King | 开发作品集</title><link rel="stylesheet" href="style.css"></head>
-<body><header><strong>HuTao-King</strong><nav><a href="#lab">交互演示</a><a href="#code">源代码</a><a href="https://github.com/HuTao-King">GitHub</a></nav></header>
-<main><section class="intro"><div><small>AI 应用开发 / 全栈开发</small><h1>让代码回答<br>业务问题。</h1></div>
-<p>我是 HuTao-King。我做 AI 开发工具，也写处理真实业务规则的全栈应用。这里可以试算一组门店数据，核对一条规则，或查看一次代码审查的完整记录。</p></section>
-<section id="lab"><div id="tabs"><button>门店经营分析</button><button>知识库检索</button><button>漫剧评论分析</button></div>
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HuTao-King | AI 应用与全栈开发作品集</title>
+<meta name="description" content="动手验证 AI 代码修改、回归测试和并发审核。附项目源码、实测报告与数据分析示例。">
+<link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="cover">
+<header><a href="#" class="brand"><b>H</b>HuTao-King</a><nav><a href="#code">项目案例</a><a href="#lab">实验室</a><a href="https://github.com/HuTao-King">GitHub ↗</a></nav></header>
+<section class="hero">
+<div><small>AI 应用开发　/　全栈开发</small>
+<h1>让 AI 写代码，<br><em>让测试把关。</em></h1>
+<p>我是 HuTao-King。我做 AI 编程工具和业务系统，关注两个问题：怎么发现 AI 改错了代码？怎么让多人操作同一份数据时不互相覆盖？</p>
+<a class="cta" href="#code">动手试项目　↓</a><a class="secondary" href="#lab">探索数据实验室</a></div>
+<svg viewBox="0 0 500 395" role="img" aria-label="从源码修改、自动测试到人工确认的三层流程图">
+<defs>
+<pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 16L32 0 64 16 32 32Z" fill="none" stroke="#25423f" stroke-width=".7"/></pattern>
+<linearGradient id="surface" x2="1" y2="1"><stop stop-color="#205c55"/><stop offset="1" stop-color="#082126"/></linearGradient>
+<g id="plate" stroke="currentColor" stroke-linejoin="round"><path d="M-144 0V15L0 87 144 15V0" fill="#09242a"/><path d="M-144 0L0 -72 144 0 0 72Z" fill="url(#surface)"/><path d="M0 72V87M-118 0L0 -59 118 0 0 59Z" fill="none" opacity=".42"/></g>
+</defs>
+<path fill="url(#grid)" d="M10 208L250 87 490 208 250 330Z"/>
+<g transform="translate(229 274)" color="#458a89"><use href="#plate"/><path d="M-23 -26L-62 -6 -23 14M23 -14L62 6 23 26M16 -30L-16 30" fill="none" stroke="#8adbd0" stroke-width="7"/></g>
+<g transform="translate(229 186)" color="#65bfb4"><use href="#plate"/><path d="M-55 0L-22 17 44 -16" stroke="#76dcc4" stroke-width="9" fill="none"/></g>
+<g transform="translate(229 98)" color="#83ffda"><use href="#plate"/><path d="M0 -32L56 -4 0 24 -56 -4Z" fill="#89ffda"/><path d="M-56 -4V6L0 34V24Z" fill="#48b59d"/><path d="M0 24V34L56 6V-4Z" fill="#32957f"/></g>
+<path d="M307 82L365 53H406M335 198L387 172H423M318 300L382 268H410" stroke="#81dcca" fill="none" stroke-dasharray="4 3"/>
+<g fill="#c6f6e9" font-size="14"><text x="366" y="43">人工确认</text><text x="388" y="162">自动测试</text><text x="382" y="258">源码修改</text></g>
+</svg></section></div>
+<main>
+<section id="code"><small>01 / PROJECTS</small><h2>三个项目，三次动手验证</h2>
+<div id="cases" class="switch"><button>Codex Agent 工作台</button><button>Codex PR Check</button><button>Review Desk</button></div>
+<div class="work"><article id="story"></article><section id="play"></section></div>
+</section>
+<section id="lab"><small>02 / LAB</small><h2>数据实验室</h2><div id="tabs" class="switch"><button>门店经营分析</button><button>知识库检索</button><button>漫剧评论分析</button></div>
 <div class="work"><section><small id="mode"></small><form><label for="question" id="label"></label><textarea id="question" maxlength="320" required></textarea><button id="submit">分析</button></form><div id="samples"></div></section>
 <section id="result" aria-live="polite"></section></div></section>
-<section id="code"><h2>代码与实测</h2><div id="projects"></div></section>
-<footer>HuTao-King / 开发作品集 <a href="#lab">返回演示</a></footer></main><script type="module" src="app.mjs"></script></body></html>
+
+<section id="about"><small>03 / ENGINEERING NOTES</small><h2>实现笔记</h2>
+<details><summary>为什么测试通过后，改一行代码也要重测？</summary><p>测试只能证明当时那份代码通过了检查。工作台把验收结果和 Git 差异一起交给使用者核对。内容变了，之前的通过记录就不能作为本次提交的依据。</p></details>
+<details><summary>为什么只禁用提交按钮还会发生重复审核？</summary><p>按钮只能管住一个窗口。两个审核员可以同时打开同一条记录。Review Desk 在数据库更新时同时检查状态和版本号，只有先写入的人能成功。后到的请求收到 409，再读取最新结果。</p></details>
+<details><summary>门店营业额下滑，怎么区分订单量和客单价的影响？</summary><p>把营业额拆成订单量 × 客单价。用上期客单价乘订单量的变化，再用本期订单量乘客单价的变化，两项相加就是营业额的变化。这个算法能拆分差额，无法解释顾客为什么少买。</p></details>
+<details><summary>知识库为什么有时查不到答案？</summary><p>这里把问题拆成相邻的两个字，标题匹配一次计 3 分，正文计 1 分，最多显示两条。没有匹配就提示查不到。换成同义词可能漏掉结果，可以试试“重复审核”和“二次审批”。</p></details></section>
+<footer><strong>HuTao-King</strong><a href="https://github.com/HuTao-King?tab=repositories">全部仓库 ↗</a><a href="#">返回顶部 ↑</a></footer></main>
+<script type="module" src="app.mjs"></script></body></html>
