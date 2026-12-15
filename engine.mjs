@@ -42,11 +42,19 @@ export function search(q){
     return {source,title,body,score:match(title)*3+match(body)}
   }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,2)
 }
+const positive=['精彩','喜欢','流畅','好看','自然','惊艳','细腻','感人','有趣','不错','好棒','棒极了','棒','太好了','很好','真好','给力','优秀','好评','好赞','超赞','赞了','爱了','绝了','好听','上头','推荐','满意','👍','😍']
+const negative=['拖沓','生硬','无聊','出戏','失望','难看','糟糕','差劲','差评','太差','很差','太烂','烂透了','垃圾','讨厌','尴尬','难听','劝退','👎']
+const phrases=[...positive,...negative].sort((a,b)=>b.length-a.length)
+const opinion=new RegExp('(不|没|并非|不是)?(?:那么|特别|非常|怎么|太|真|很|超)?('+phrases.join('|')+')(?:啦|啊|呀|了)?','gu')
 export function sentiment(text){
-  const terms=['不喜欢','不流畅','不好看','不自然','拖沓','生硬','无聊','出戏','失望','精彩','喜欢','流畅','好看','自然','惊艳','细腻','感人','有趣']
-  const hits=text.match(new RegExp(terms.join('|'),'g'))||[]
-  const good=hits.filter(w=>terms.indexOf(w)>=9)
-  return {hits,label:!hits.length?'缺少明确情绪词':!good.length?'偏负面':hits.length===good.length?'偏正面':'褒贬并存'}
+  const hits=[]
+  let good=false,bad=false
+  for(const [phrase,negation,term] of text.matchAll(opinion)){
+    hits.push(phrase)
+    if(positive.includes(term)!==Boolean(negation))good=true
+    else bad=true
+  }
+  return {hits,label:good&&bad?'褒贬并存':good?'偏正面':bad?'偏负面':'缺少明确情绪词'}
 }
 
 export function exportPreview(header,activeOnly){

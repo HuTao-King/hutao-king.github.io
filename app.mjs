@@ -1,4 +1,4 @@
-import {analyze,search,sentiment,exportPreview,review} from './engine.mjs?v=20261215c'
+import {analyze,search,sentiment,exportPreview,review} from './engine.mjs?v=20261215d'
 const $=id=>document.getElementById(id)
 const result=$('result')
 const question=$('question')
